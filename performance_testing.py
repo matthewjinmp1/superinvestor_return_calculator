@@ -1,4 +1,3 @@
-
 periods = [2020, 2020.25, 2020.5]
 returns = {
     'MSFT': {
@@ -863,6 +862,136 @@ answer = {
 }
 
 assert get_siloed_returns(periods, holdings, returns) == answer
+
+
+def get_top_siloed_returns(periods, top_positions, returns):
+    siloed_top_returns = {}
+    for current_period in periods:
+        
+        period_top_return = []
+        for past_period in periods:
+            top_return_silo = []
+            if past_period <= current_period:
+                top_ticker = top_positions[past_period]
+                if top_ticker in returns and current_period in returns[top_ticker]:
+                    top_return_silo.append(returns[top_ticker][current_period])
+
+            if top_return_silo:
+                average_top_return = average(top_return_silo)
+                period_top_return.append(average_top_return)
+        
+        if period_top_return:
+            average_return = sum(period_top_return) / len(period_top_return)
+            siloed_top_returns[current_period] = average_return
+
+    return siloed_top_returns
+
+
+periods = [2020.0, 2020.25, 2020.5]
+returns = {
+    'MSFT': {
+        2020: 1.1, 
+        2020.25: 1.2, 
+        2020.5: 1.3
+    }, 
+    'GOOGL': {
+        2020: 1.15, 
+        2020.25: 1.05, 
+        2020.5: 1.25
+    }, 
+    'NVDA': {
+        2020: 1.5, 
+        2020.25: 0.9, 
+        2020.5: 0.7
+    }, 
+}
+top_positions = {
+    2020.0: 'NVDA',
+    2020.25: 'MSFT',
+    2020.5: 'GOOGL'
+}
+
+answer = {
+    2020.0: 1.5, 
+    2020.25: (1.2+0.9)/2, 
+    2020.5: (1.3+1.25+0.7)/3 
+}
+
+assert get_top_siloed_returns(periods, top_positions, returns) == answer
+
+
+def get_valid_tickers(holdings, available_tickers):
+    tickers = set()
+    for quarter in holdings.values():
+        for ticker in quarter:
+            if ticker in available_tickers:
+                tickers.add(ticker)
+    tickers = list(tickers)
+
+    return tickers
+
+
+holdings = {
+    '2020.0': {
+        'MSFT': 10, 
+        'GOOGL': 20
+    }, 
+    '2020.25': {
+        'NVDA': 5, 
+        'GOOGL': 14
+    }, 
+    '2020.5': {
+        'NVDA': 50, 
+        'MSFT': 13
+    }, 
+}
+available_tickers = {'META', 'NVDA', 'GOOGL'}
+
+answer = {'NVDA', 'GOOGL'}
+
+assert set(get_valid_tickers(holdings, available_tickers)) == answer
+
+
+def get_new_tickers(tickers, tickers_gotten):
+    new_tickers = []
+    for ticker in tickers:
+        if ticker not in tickers_gotten:
+            new_tickers.append(ticker)
+    
+    return new_tickers
+
+
+tickers = ['GOOGL', 'MSFT', 'NVDA']
+tickers_gotten = {'MSFT', 'META'}
+answer = ['GOOGL', 'NVDA']
+
+assert get_new_tickers(tickers, tickers_gotten) == answer
+
+
+def get_periods(holdings):
+    periods = [float(period) for period in holdings.keys()]
+    periods.sort()
+
+    return periods
+
+
+holdings = {
+    '2020.0': {
+        'MSFT': 10, 
+        'GOOGL': 20
+    }, 
+    '2020.25': {
+        'NVDA': 5, 
+        'GOOGL': 14
+    }, 
+    '2020.5': {
+        'NVDA': 50, 
+        'MSFT': 13
+    }, 
+}
+answer = [2020.0, 2020.25, 2020.5]
+
+assert get_periods(holdings) == answer
 
 
 def get_top_siloed_returns(periods, top_positions, returns):

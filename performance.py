@@ -4,10 +4,11 @@ import time
 import os
 from quickfs_key import key
 from performance_testing import (
-    dict_average, convert_data, calculate_returns, calculate_forward_returns, check_periods,
+    dict_average, convert_data, calculate_returns, calculate_forward_returns, check_periods, get_valid_tickers, get_new_tickers, 
     calculate_active_weighted_returns, calculate_delayed_active_weighted_returns, get_top_holdings, get_top_active_weighted_returns, 
     get_top_active_weighted_returns_delayed, get_annual_return, get_passive_weighted_returns, get_delayed_passive_weighted_returns, 
-    get_top_passive_weighted_returns, get_delayed_top_passive_weighted_returns_delayed, get_siloed_returns, get_top_siloed_returns
+    get_top_passive_weighted_returns, get_delayed_top_passive_weighted_returns_delayed, get_siloed_returns, get_top_siloed_returns, 
+    get_periods
 )
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -30,7 +31,6 @@ data = {}
 data['prices'] = {}
 data['dividends'] = {}
 tickers_gotten = set()
-saved = 0
 
 with open('holdings.jsonl', 'r') as file:
     for line in file:
@@ -39,25 +39,13 @@ with open('holdings.jsonl', 'r') as file:
         manager = managers[symbol]
 
         holdings = holdings[symbol]
-        periods = [float(period) for period in holdings.keys()]
-        periods.sort()
+        periods = get_periods(holdings)
+
         start_period = periods[0]
         end_period = periods[-1]
 
-        tickers = set()
-        for quarter in holdings.values():
-            for ticker in quarter:
-                if ticker in available_tickers:
-                    tickers.add(ticker)
-        tickers = list(tickers)
-
-        new_tickers = []
-
-        for ticker in tickers:
-            if ticker not in tickers_gotten:
-                new_tickers.append(ticker)
-            else:
-                saved += 1
+        tickers = get_valid_tickers(holdings, available_tickers)
+        new_tickers = get_new_tickers(tickers, tickers_gotten)
         
         metrics = ['period_end_price', 'dividends', 'period_end_date']
         period = f"FQ-100:FQ"
@@ -118,5 +106,4 @@ with open('holdings.jsonl', 'r') as file:
         total_time = end_time - start_time
         # print("Total time:", total_time)
         # print()
-
-print(f'saved={saved}')
+        exit()
