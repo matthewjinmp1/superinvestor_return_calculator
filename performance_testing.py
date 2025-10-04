@@ -994,14 +994,14 @@ answer = [2020.0, 2020.25, 2020.5]
 assert get_periods(holdings) == answer
 
 
-def get_top_siloed_returns(periods, top_positions, returns):
+def get_top_siloed_delayed_returns(periods, top_positions, returns):
     siloed_top_returns = {}
     for current_period in periods:
         
         period_top_return = []
         for past_period in periods:
             top_return_silo = []
-            if past_period <= current_period:
+            if past_period < current_period:
                 top_ticker = top_positions[past_period]
                 if top_ticker in returns and current_period in returns[top_ticker]:
                     top_return_silo.append(returns[top_ticker][current_period])
@@ -1022,7 +1022,7 @@ returns = {
     'MSFT': {
         2020: 1.1, 
         2020.25: 1.2, 
-        2020.5: 1.3
+        2020.5: 1.35
     }, 
     'GOOGL': {
         2020: 1.15, 
@@ -1042,9 +1042,8 @@ top_positions = {
 }
 
 answer = {
-    2020.0: 1.5, 
-    2020.25: (1.2+0.9)/2, 
-    2020.5: (1.3+1.25+0.7)/3 
+    2020.25: (0.9)/1, 
+    2020.5: (1.35+0.7)/2 
 }
 
-assert get_top_siloed_returns(periods, top_positions, returns) == answer
+assert get_top_siloed_delayed_returns(periods, top_positions, returns) == answer

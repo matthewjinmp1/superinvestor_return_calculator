@@ -8,7 +8,7 @@ from performance_testing import (
     calculate_active_weighted_returns, calculate_delayed_active_weighted_returns, get_top_holdings, get_top_active_weighted_returns, 
     get_top_active_weighted_returns_delayed, get_annual_return, get_passive_weighted_returns, get_delayed_passive_weighted_returns, 
     get_top_passive_weighted_returns, get_delayed_top_passive_weighted_returns_delayed, get_siloed_returns, get_top_siloed_returns, 
-    get_periods
+    get_periods, get_top_siloed_delayed_returns
 )
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -81,21 +81,24 @@ with open('holdings.jsonl', 'r') as file:
         
         siloed_returns = get_siloed_returns(periods, holdings, returns)
         siloed_top_returns = get_top_siloed_returns(periods, top_positions, returns)
+        top_siloed_delayed_returns = get_top_siloed_delayed_returns(periods, top_positions, returns)
 
         average_siloed_return = get_annual_return(siloed_returns)
         average_siloed_top_return = get_annual_return(siloed_top_returns)
+        average_top_siloed_delayed_return = get_annual_return(top_siloed_delayed_returns)
 
-        # print(manager)
+        print(manager)
         # print(start_period)
         # print(end_period)
 
-        print(average_passive_return)
-        print(average_delayed_passive_weighted_return)
-        print(average_passive_top_position_return)
-        print(average_delayed_passive_top_position_return)
+        # print(average_passive_return)
+        # print(average_delayed_passive_weighted_return)
+        # print(average_passive_top_position_return)
+        # print(average_delayed_passive_top_position_return)
 
         print(average_siloed_return)
         print(average_siloed_top_return)
+        print(average_top_siloed_delayed_return)
 
         print(average_active_weighted_return)
         print(average_delayed_active_weighted_return)
@@ -106,4 +109,3 @@ with open('holdings.jsonl', 'r') as file:
         total_time = end_time - start_time
         # print("Total time:", total_time)
         # print()
-        exit()
