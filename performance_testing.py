@@ -1047,3 +1047,24 @@ answer = {
 }
 
 assert get_top_siloed_delayed_returns(periods, top_positions, returns) == answer
+
+def split_periods(periods):
+
+    mid_index = len(periods) // 2
+    first_periods = periods[:mid_index]
+    last_periods = periods[mid_index:]
+
+    return first_periods, last_periods
+
+periods = [2020.0, 2020.25, 2020.5, 2020.75]
+assert split_periods(periods) == ([2020.0, 2020.25], [2020.5, 2020.75])
+
+periods = [2020.0, 2020.25, 2020.5, 2020.75, 2021.0]
+assert split_periods(periods) == ([2020.0, 2020.25], [2020.5, 2020.75, 2021.0])
+
+periods = [2020.0, 2020.25, 2020.5, 2020.75, 2021.0, 2021.25]
+assert split_periods(periods) == ([2020.0, 2020.25, 2020.5], [2020.75, 2021.0, 2021.25])
+
+
+
+

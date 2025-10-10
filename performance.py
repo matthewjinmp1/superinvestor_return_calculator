@@ -8,7 +8,7 @@ from performance_testing import (
     calculate_active_weighted_returns, calculate_delayed_active_weighted_returns, get_top_holdings, get_top_active_weighted_returns, 
     get_top_active_weighted_returns_delayed, get_annual_return, get_passive_weighted_returns, get_delayed_passive_weighted_returns, 
     get_top_passive_weighted_returns, get_delayed_top_passive_weighted_returns_delayed, get_siloed_returns, get_top_siloed_returns, 
-    get_periods, get_top_siloed_delayed_returns
+    get_periods, get_top_siloed_delayed_returns, split_periods
 )
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -40,9 +40,10 @@ with open('holdings.jsonl', 'r') as file:
 
         holdings = holdings[symbol]
         periods = get_periods(holdings)
-
         start_period = periods[0]
         end_period = periods[-1]
+
+        first_periods, last_periods = split_periods(periods)
 
         tickers = get_valid_tickers(holdings, available_tickers)
         new_tickers = get_new_tickers(tickers, tickers_gotten)
@@ -56,56 +57,62 @@ with open('holdings.jsonl', 'r') as file:
         returns = calculate_returns(tickers, data)
         forward_returns = calculate_forward_returns(tickers, returns)
 
-        check_periods(periods)
-        top_positions = get_top_holdings(periods, holdings)
-
-        active_weighted_returns = calculate_active_weighted_returns(periods, holdings, returns)
-        delayed_active_weighted_returns = calculate_delayed_active_weighted_returns(periods, holdings, returns)
-        top_active_weighted_returns = get_top_active_weighted_returns(periods, returns, top_positions)
-        top_active_weighted_returns_delayed = get_top_active_weighted_returns_delayed(periods, returns, top_positions)
-
-        average_active_weighted_return = get_annual_return(active_weighted_returns)
-        average_delayed_active_weighted_return = get_annual_return(delayed_active_weighted_returns)
-        average_top_active_weighted_return = get_annual_return(top_active_weighted_returns)
-        average_top_active_weighted_return_delayed = get_annual_return(top_active_weighted_returns_delayed)
-
-        passive_weighted_returns = get_passive_weighted_returns(periods, holdings, forward_returns)
-        delayed_passive_weighted_returns = get_delayed_passive_weighted_returns(periods, holdings, forward_returns)
-        passive_top_position_returns = get_top_passive_weighted_returns(periods, forward_returns, top_positions)
-        delayed_passive_top_position_returns = get_delayed_top_passive_weighted_returns_delayed(periods, forward_returns, top_positions)
-
-        average_passive_return = dict_average(passive_weighted_returns)
-        average_delayed_passive_weighted_return = dict_average(delayed_passive_weighted_returns)
-        average_passive_top_position_return = dict_average(passive_top_position_returns)
-        average_delayed_passive_top_position_return = dict_average(delayed_passive_top_position_returns)
-        
-        siloed_returns = get_siloed_returns(periods, holdings, returns)
-        siloed_top_returns = get_top_siloed_returns(periods, top_positions, returns)
-        top_siloed_delayed_returns = get_top_siloed_delayed_returns(periods, top_positions, returns)
-
-        average_siloed_return = get_annual_return(siloed_returns)
-        average_siloed_top_return = get_annual_return(siloed_top_returns)
-        average_top_siloed_delayed_return = get_annual_return(top_siloed_delayed_returns)
-
         print(manager)
-        # print(start_period)
-        # print(end_period)
+        for periods in [first_periods, last_periods]:
+            if periods == first_periods:
+                print('first periods')
+            else:
+                print('last periods')
 
-        # print(average_passive_return)
-        # print(average_delayed_passive_weighted_return)
-        # print(average_passive_top_position_return)
-        # print(average_delayed_passive_top_position_return)
+            check_periods(periods)
+            top_positions = get_top_holdings(periods, holdings)
 
-        print(average_siloed_return)
-        print(average_siloed_top_return)
-        print(average_top_siloed_delayed_return)
+            active_weighted_returns = calculate_active_weighted_returns(periods, holdings, returns)
+            delayed_active_weighted_returns = calculate_delayed_active_weighted_returns(periods, holdings, returns)
+            top_active_weighted_returns = get_top_active_weighted_returns(periods, returns, top_positions)
+            top_active_weighted_returns_delayed = get_top_active_weighted_returns_delayed(periods, returns, top_positions)
 
-        print(average_active_weighted_return)
-        print(average_delayed_active_weighted_return)
-        print(average_top_active_weighted_return)
-        print(average_top_active_weighted_return_delayed)
+            average_active_weighted_return = get_annual_return(active_weighted_returns)
+            average_delayed_active_weighted_return = get_annual_return(delayed_active_weighted_returns)
+            average_top_active_weighted_return = get_annual_return(top_active_weighted_returns)
+            average_top_active_weighted_return_delayed = get_annual_return(top_active_weighted_returns_delayed)
 
-        end_time = time.time()
-        total_time = end_time - start_time
-        # print("Total time:", total_time)
-        # print()
+            passive_weighted_returns = get_passive_weighted_returns(periods, holdings, forward_returns)
+            delayed_passive_weighted_returns = get_delayed_passive_weighted_returns(periods, holdings, forward_returns)
+            passive_top_position_returns = get_top_passive_weighted_returns(periods, forward_returns, top_positions)
+            delayed_passive_top_position_returns = get_delayed_top_passive_weighted_returns_delayed(periods, forward_returns, top_positions)
+
+            average_passive_return = dict_average(passive_weighted_returns)
+            average_delayed_passive_weighted_return = dict_average(delayed_passive_weighted_returns)
+            average_passive_top_position_return = dict_average(passive_top_position_returns)
+            average_delayed_passive_top_position_return = dict_average(delayed_passive_top_position_returns)
+            
+            siloed_returns = get_siloed_returns(periods, holdings, returns)
+            siloed_top_returns = get_top_siloed_returns(periods, top_positions, returns)
+            top_siloed_delayed_returns = get_top_siloed_delayed_returns(periods, top_positions, returns)
+
+            average_siloed_return = get_annual_return(siloed_returns)
+            average_siloed_top_return = get_annual_return(siloed_top_returns)
+            average_top_siloed_delayed_return = get_annual_return(top_siloed_delayed_returns)
+
+            # print(start_period)
+            # print(end_period)
+
+            # print(average_passive_return)
+            # print(average_delayed_passive_weighted_return)
+            # print(average_passive_top_position_return)
+            # print(average_delayed_passive_top_position_return)
+
+            # print(average_siloed_return)
+            # print(average_siloed_top_return)
+            # print(average_top_siloed_delayed_return)
+
+            print(average_active_weighted_return)
+            # print(average_delayed_active_weighted_return)
+            print(average_top_active_weighted_return)
+            # print(average_top_active_weighted_return_delayed)
+
+            end_time = time.time()
+            total_time = end_time - start_time
+            # print("Total time:", total_time)
+            # print()
